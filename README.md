@@ -66,6 +66,8 @@ cd src-tauri && cargo fmt --check && cargo clippy --all-targets && cargo test
 ```
 
 ### Releasing
+Work lands on `develop`, the default branch. `main` only moves by fast-forwarding to a `develop` commit (`git push origin develop:main`).
+
 `bun run version [patch|minor|major]` bumps the version from the latest tag, then offers to commit it to `develop` and fast-forward `main`. Each push to `main` whose version has no tag yet tags it, builds the installer and publishes a GitHub release.
 
 ## 🤝 Contributing
