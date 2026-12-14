@@ -66,22 +66,20 @@ const updateAppVersion = (type) => {
     output: process.stdout,
   });
 
-  rl.question("Do you want to commit, tag, and push the changes? (y/n) ", (answer) => {
+  // A release is develop fast-forwarded onto main: the Release workflow tags the version and builds it.
+  rl.question("Do you want to commit, push to develop, and promote to main? (y/n) ", (answer) => {
     if (answer.toLowerCase() === "y" || answer.toLowerCase() === "yes") {
       try {
         console.log("Committing version changes...");
         execSync(`git add package.json src-tauri/Cargo.toml src-tauri/Cargo.lock`);
-        execSync(`git commit -m "Bump version to ${newVersion}"`);
-        
-        console.log("Creating git tag...");
-        execSync(`git tag -a v${newVersion} -m "Version ${newVersion}"`);
-        
-        console.log("Pushing changes and tag...");
-        execSync("git push origin main");
-        execSync("git push origin --tags");
-        
-        console.log(`✅ Version ${newVersion} released successfully!`);
-        console.log(`🚀 GitHub Actions will now build and publish the release automatically.`);
+        execSync(`git commit -m "chore: release ${newVersion}"`);
+
+        console.log("Pushing to develop and fast-forwarding main...");
+        execSync("git push origin HEAD:develop");
+        execSync("git push origin HEAD:main");
+
+        console.log(`✅ Version ${newVersion} promoted to main.`);
+        console.log(`🚀 GitHub Actions will now tag, build, and publish the release.`);
       } catch (error) {
         console.error("❌ Error pushing changes:", error.message);
       }
@@ -89,9 +87,8 @@ const updateAppVersion = (type) => {
       console.log("Changes saved locally but not committed.");
       console.log("To release later, run:");
       console.log(`  git add package.json src-tauri/Cargo.toml src-tauri/Cargo.lock`);
-      console.log(`  git commit -m "Bump version to ${newVersion}"`);
-      console.log(`  git tag -a v${newVersion} -m "Version ${newVersion}"`);
-      console.log(`  git push origin main && git push origin --tags`);
+      console.log(`  git commit -m "chore: release ${newVersion}"`);
+      console.log(`  git push origin HEAD:develop && git push origin HEAD:main`);
     }
 
     rl.close();

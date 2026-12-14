@@ -1,15 +1,45 @@
 name: Release
 
+# Promoting develop (fast-forwarding main) releases the version in package.json, unless that
+# version already has a tag. `bun run version` bumps it on develop and promotes.
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
 
 permissions:
   contents: write
 
+# Each release creates a tag, so two runs must never overlap.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # for the tags
+
+      - name: Version to release
+        id: version
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$tag is already released. Bump the version on develop to release again."
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build-and-release:
+    needs: version
+    if: needs.version.outputs.release == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
@@ -28,17 +58,18 @@ jobs:
 
       - run: bun install
 
+      # Creates the tag on this commit along with the release.
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "Maestro ${{ github.ref_name }}"
+          tagName: ${{ needs.version.outputs.tag }}
+          releaseName: "Maestro ${{ needs.version.outputs.tag }}"
+          releaseCommitish: ${{ github.sha }}
           releaseBody: |
             ## Changes in this release
             - Built from commit: ${{ github.sha }}
-            - Triggered by: ${{ github.event_name }}
-            
+
             ## Installation
             Download the Windows installer from the assets below.
           releaseDraft: false

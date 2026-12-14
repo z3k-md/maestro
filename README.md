@@ -66,7 +66,7 @@ cd src-tauri && cargo fmt --check && cargo clippy --all-targets && cargo test
 ```
 
 ### Releasing
-`bun run version [patch|minor|major]` bumps the version from the latest tag, then offers to commit, tag, and push. Pushing a `v*` tag builds the installer and publishes a GitHub release.
+`bun run version [patch|minor|major]` bumps the version from the latest tag, then offers to commit it to `develop` and fast-forward `main`. Each push to `main` whose version has no tag yet tags it, builds the installer and publishes a GitHub release.
 
 ## 🤝 Contributing
 
