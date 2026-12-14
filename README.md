@@ -1,6 +1,6 @@
 # Maestro 🎵
 
-[![CI](https://github.com/z3k-md/maestro/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/z3k-md/maestro/actions/workflows/ci.yaml)
+[![CI](https://github.com/z3k-md/maestro/actions/workflows/ci.yaml/badge.svg?branch=develop)](https://github.com/z3k-md/maestro/actions/workflows/ci.yaml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://github.com/z3k-md/maestro)
 
